@@ -1,93 +1,125 @@
 # Planet Merge
 
+A casual mobile drop-and-merge puzzle game built in **Godot 4.6**, inspired by Suika Game / Fruit Combiner — with a space and planetary theme.
 
+## Gameplay
 
-## Getting started
+Drop planets into a container and merge matching ones to evolve them into larger celestial bodies. Stack strategically — if the pile reaches the danger line for too long, it's game over.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Planet Tiers (smallest to largest)
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| Tier | Planet | Dropped? | Special |
+|------|--------|----------|---------|
+| 1 | Asteroid | Yes | — |
+| 2 | Meteorite | Yes | — |
+| 3 | Moon | Yes | — |
+| 4 | Mercury | Yes | — |
+| 5 | Mars | Yes | Rarest drop (2%) |
+| 6 | Earth | Merge only | — |
+| 7 | Neptune | Merge only | — |
+| 8 | Saturn | Merge only | Animated rings |
+| 9 | Uranus | Merge only | — |
+| 10 | Jupiter | Merge only | Cloud bands |
+| 11 | Sun | Merge only | Radiant glow + 500pt bonus |
 
-## Add your files
+Two planets of the same tier touching will merge into the next tier. Tiers 6–11 can only be obtained through merging.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Controls
+
+| Input | Action |
+|-------|--------|
+| Mouse move / Touch | Aim drop position |
+| Left click / Tap | Drop planet |
+| Arrow keys | Move aim left/right |
+| Space | Drop planet |
+
+## Features
+
+- 11 planet tiers with procedurally drawn organic blob shapes
+- Animated faces reacting to falling, hitting, and merging
+- Animated starfield with random comets and meteors
+- Merge shockwave pushes nearby planets outward
+- Particle burst on merge
+- Evolution bar showing all 11 tiers
+- Score tracking (tier² × 10 per merge) with high score persistence
+- Game over detection with restart
+- Portrait mode (480×854) optimised for mobile
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.brainchurts.com/cwolsen/planet-merge.git
-git branch -M dev
-git push -uf origin dev
+planet-merge/
+  scenes/
+    game.tscn             Main game scene
+  scripts/
+    game.gd               Game manager — drop logic, merging, UI, walls
+    planet.gd             Planet physics, blob shape, animation, merging
+    background.gd         Starfield + animated comets/meteors
+  assets/
+    planets/
+      face_sheet.png      4×4 sprite sheet (idle, fall, hit, merge)
+      face_cutout.gdshader  Custom shader for face rendering
+  server/                 MCP server (TypeScript/Node.js)
+    src/
+      index.ts            Entry point — registers tools and resources
+      tools/              Claude tools (script, scene, node, editor ops)
+      resources/          Context resources (project state, scene info)
+      utils/              Godot WebSocket connection manager
+  addons/
+    godot_mcp/            Godot editor plugin — WebSocket bridge to Claude
+  docs/                   Architecture, command reference, setup guides
 ```
 
-## Integrate with your tools
+## Getting Started
 
-- [ ] [Set up project integrations](https://gitlab.brainchurts.com/cwolsen/planet-merge/-/settings/integrations)
+### Run the Game
 
-## Collaborate with your team
+Open `project.godot` in Godot 4.6 and press **Play**.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### MCP Server (AI Integration)
 
-## Test and Deploy
+The server enables Claude AI to read and modify the project in real time via the Model Context Protocol.
 
-Use the built-in continuous integration in GitLab.
+**Prerequisites:** Node.js 18+
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+cd server
+npm install
+npm run build
+npm run start
+```
 
-***
+Dev mode (auto-rebuild on changes):
 
-# Editing this README
+```bash
+cd server
+npm run dev
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+The MCP server connects to the Godot editor addon over WebSocket on `localhost:9080`. Enable the **Godot MCP** plugin in the Godot editor first (`Project → Project Settings → Plugins`).
 
-## Suggestions for a good README
+## Architecture
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```
+Claude AI  ←→  MCP Server (stdio)  ←→  WebSocket :9080  ←→  Godot MCP Addon  ←→  Godot Editor
+```
 
-## Name
-Choose a self-explaining name for your project.
+The MCP server exposes tools for creating/editing scripts, scenes, and nodes. The Godot addon runs a WebSocket server inside the editor and executes commands against the live Godot API.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Built With
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- Godot Engine 4.6 (GDScript, RigidBody2D physics)
+- TypeScript / Node.js (MCP server)
+- [FastMCP](https://github.com/punkpeye/fastmcp) — MCP framework
+- Developed with Claude AI via Godot MCP integration
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Physics Settings
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Setting | Value |
+|---------|-------|
+| Gravity | 1400 |
+| Bounce | 0.08 |
+| Friction | 0.9 |
+| Linear Damp | 1.2 |
+| Angular Damp | 4.0 |
+| CCD Mode | Cast Shape |

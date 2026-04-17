@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://cd2hrd2i2jxxo"]
+
+[ext_resource type="Script" uid="uid://ddeswyvsqy2f" path="res://scripts/game.gd" id="1_yqjtg"]
+[ext_resource type="Script" uid="uid://bts7h8t5ev7yk" path="res://scripts/background.gd" id="2_lnu2h"]
+
+[node name="Game" type="Node2D" unique_id=522451403]
+script = ExtResource("1_yqjtg")
+
+[node name="Background" type="Node2D" parent="." unique_id=237669352]
+script = ExtResource("2_lnu2h")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1875465434]
+
+[node name="ScoreLabel" type="Label" parent="UI" unique_id=302466496]
+visible = false
+text = "Score: 0"
+
+[node name="HighScoreLabel" type="Label" parent="UI" unique_id=2138831136]
+visible = false
+text = "Best: 0"
+
+[node name="GameOverScreen" type="Control" parent="UI" unique_id=1891559678]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 340.0
+offset_top = 200.0
+offset_right = 740.0
+offset_bottom = 520.0
+
+[node name="BG" type="ColorRect" parent="UI/GameOverScreen" unique_id=2144239489]
+layout_mode = 0
+offset_right = 400.0
+offset_bottom = 320.0
+color = Color(0.05, 0.05, 0.15, 0.92)
+
+[node name="Title" type="Label" parent="UI/GameOverScreen" unique_id=1982711005]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 30.0
+offset_right = 80.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 36
+text = "GAME OVER"
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOverScreen" unique_id=834667285]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 110.0
+offset_right = 120.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Score: 0"
+
+[node name="FinalHighLabel" type="Label" parent="UI/GameOverScreen" unique_id=296642387]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 155.0
+offset_right = 120.0
+offset_bottom = 155.0
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "Best: 0"
+
+[node name="RestartButton" type="Button" parent="UI/GameOverScreen" unique_id=1477534164]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 220.0
+offset_right = 280.0
+offset_bottom = 275.0
+text = "Play Again"
+
+[node name="DropLine" type="Line2D" parent="." unique_id=2040627994]
+points = PackedVector2Array(-210, -183, 210, -183)
+width = 2.5
+default_color = Color(0.6, 0.8, 1, 0.7)
+
+[node name="DangerLine" type="Line2D" parent="." unique_id=1633297284]
+points = PackedVector2Array(-210, -155, 210, -155)
+width = 2.5
+default_color = Color(1, 0.2, 0.2, 0.85)
+
+[node name="DropZone" type="Node2D" parent="." unique_id=459630018]
+z_index = 10
+position = Vector2(0, -183)
