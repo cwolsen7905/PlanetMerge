@@ -26,14 +26,6 @@ window/size/viewport_height=854
 window/stretch/mode="canvas_items"
 window/handheld/orientation="portrait"
 
-[dotnet]
-
-project/assembly_name="Godot MCP"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
-
 [physics]
 
 2d/default_gravity=1400

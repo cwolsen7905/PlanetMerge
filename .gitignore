@@ -1,3 +1,10 @@
+# Per-developer editor / AI tooling (not part of the game)
+addons/godot_mcp/
+/server/
+/docs/
+.vscode/
+.claude/
+
 # Godot-specific ignores
 .godot/
 .import/
